@@ -1,0 +1,126 @@
+/* Score bars. The level is always written in text as well, so colour is never the only cue. */
+.score-track {
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.tone-good { background: #15803d; }
+.tone-fair { background: #b45309; }
+.tone-attention { background: #b91c1c; }
+
+.tone-text-good { color: #15803d; }
+.tone-text-fair { color: #b45309; }
+.tone-text-attention { color: #b91c1c; }
+
+/* Face regions drawn over the photograph. The image keeps its own proportions so that the
+   outlines, which are fractions of its width and height, line up with it. */
+.region-photograph {
+  position: relative;
+  line-height: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #d1d5db;
+}
+
+.region-canvas { position: relative; }
+.region-canvas-framed { position: absolute; }
+
+.region-photograph img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.region-canvas-framed img { height: 100%; }
+
+.region-photograph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.region-shape {
+  fill-opacity: 0.18;
+  stroke-width: 2px;
+  /* Keeps the outline two pixels wide although the drawing is stretched over the image. */
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.region-shape:hover,
+.region-shape-selected { fill-opacity: 0.4; }
+.region-shape-dimmed { fill-opacity: 0.05; stroke-opacity: 0.35; }
+
+.region-good { fill: #15803d; stroke: #15803d; }
+.region-fair { fill: #b45309; stroke: #b45309; }
+.region-attention { fill: #b91c1c; stroke: #b91c1c; }
+.region-none { fill: #6b7280; stroke: #6b7280; stroke-dasharray: 4 3; }
+
+.region-chip {
+  border: 1px solid #d1d5db;
+  border-radius: 9999px;
+  background: #ffffff;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.region-chip:hover { background: #f3f4f6; }
+.region-chip-selected,
+.region-chip-selected:hover { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+
+.legend-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.tone-none { background: #6b7280; }
+/* Rings around red blemishes. Clicks pass through to the region underneath. */
+.finding-marker {
+  fill: none;
+  /* The ring colours do not occur in skin and are not level colours, so the rings stand out. */
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.legend-ring {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+  border: 2px solid #6b7280;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+/* The finding of a card, shown before the number so that a low score is not read as "none found". */
+.level-badge {
+  border-radius: 9999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.badge-good { background: #15803d; }
+.badge-fair { background: #b45309; }
+.badge-attention { background: #b91c1c; }
+
+/* One colour per kind of finding; the same colour marks its row under the photograph. */
+.marker-blemishes { stroke: #1d4ed8; }
+.marker-dark_spots { stroke: #7e22ce; stroke-dasharray: 5 3; }
+
+.ring-blemishes { border-color: #1d4ed8; }
+.ring-dark_spots { border-color: #7e22ce; border-style: dashed; }

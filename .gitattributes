@@ -1,0 +1,12 @@
+# Never apply line-ending conversion to binary files.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.onnx binary
+*.tflite binary
+
+# Shell scripts and the Dockerfile run on Linux and must keep LF endings.
+*.sh text eol=lf
+Dockerfile text eol=lf

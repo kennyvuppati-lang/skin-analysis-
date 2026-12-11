@@ -1,0 +1,98 @@
+<div *ngIf="!metadata" class="mt-6 rounded-lg bg-white p-6 shadow-lg">
+  <h3 class="text-2xl font-bold text-gray-900">{{ result }}</h3>
+  <p class="mt-2 text-gray-600">Confidence: {{ (confidence * 100).toFixed(1) }}%</p>
+</div>
+
+<div *ngIf="metadata" @fadeInUp class="mt-6 space-y-4">
+  <!-- Generated Summary -->
+  <div *ngIf="metadata.summary.narrative" class="rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 p-6 shadow-lg border border-blue-200">
+    <h4 class="text-lg font-bold text-gray-900 mb-4">Summary</h4>
+    <div class="text-base text-gray-700 leading-relaxed" [innerHTML]="highlightNarrative(metadata.summary.narrative)"></div>
+  </div>
+
+  <!-- Image Analysis -->
+  <div class="rounded-lg bg-white p-6 shadow-lg border border-gray-200">
+    <h4 class="text-lg font-bold text-gray-900 mb-4">Detailed Analysis</h4>
+    
+    <div class="space-y-4">
+      <!-- Color -->
+      <div class="border-l-4 border-blue-500 pl-4">
+        <h5 class="font-semibold text-gray-900">Color</h5>
+        <p class="text-sm text-gray-600 mt-1">{{ metadata.color.description }}</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span *ngFor="let entry of getColorEntries()" 
+                class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
+            {{ formatColorName(entry[0]) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Shape -->
+      <div class="border-l-4 border-purple-500 pl-4">
+        <h5 class="font-semibold text-gray-900">Shape & Symmetry</h5>
+        <p class="text-sm text-gray-600 mt-1">{{ metadata.shape.description }}</p>
+        <div *ngIf="metadata.shape.is_irregular" class="mt-2 flex items-center gap-2 text-sm text-orange-600">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>Asymmetry present</span>
+        </div>
+      </div>
+
+      <!-- Texture -->
+      <div class="border-l-4 border-green-500 pl-4">
+        <h5 class="font-semibold text-gray-900">Texture & Surface</h5>
+        <p class="text-sm text-gray-600 mt-1">{{ metadata.texture.description }}</p>
+        <div class="mt-2 space-y-1">
+          <div *ngIf="metadata.texture.has_bleeding" class="flex items-center gap-2 text-sm text-red-600">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>Bleeding or hemorrhagic changes present</span>
+          </div>
+          <div *ngIf="metadata.texture.has_scaling" class="flex items-center gap-2 text-sm text-yellow-600">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Scaling or crusting present</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Border -->
+      <div class="border-l-4 border-orange-500 pl-4">
+        <h5 class="font-semibold text-gray-900">Border Analysis</h5>
+        <p class="text-sm text-gray-600 mt-1">{{ metadata.border.description }}</p>
+        <div *ngIf="metadata.border.is_irregular" class="mt-2 flex items-center gap-2 text-sm text-orange-600">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>Border irregularity present</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concerning Features -->
+  <div *ngIf="metadata.summary.concerning_features.length > 0" class="rounded-lg bg-orange-50 p-6 border border-orange-200">
+    <div class="flex items-start gap-3">
+      <svg class="h-5 w-5 text-orange-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div>
+        <h4 class="font-semibold text-orange-900">Concerning Features Detected</h4>
+        <ul class="mt-2 space-y-1 text-sm text-orange-800">
+          <li *ngFor="let feature of metadata.summary.concerning_features" class="flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-orange-600"></span>
+            {{ feature }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

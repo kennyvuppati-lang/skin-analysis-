@@ -1,0 +1,49 @@
+<app-layout>
+  <app-upload-modal [(show)]="showUploadModal"></app-upload-modal>
+  
+  <div class="w-full max-w-7xl mx-auto px-6">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-gray-600 mb-8 animate-item">
+      <span class="text-blue-600 hover:underline cursor-pointer">Home</span>
+      <span>&gt;</span>
+      <span>Upload Images</span>
+    </div>
+
+    <!-- Main Content -->
+    <div @staggerFadeIn>
+      <h1 class="text-4xl font-bold text-gray-900 mb-4 animate-item">
+        Upload Images of Your Skin Condition
+      </h1>
+      <p class="text-gray-600 text-lg mb-12 animate-item">
+        Take clear photos of the affected area and upload them.
+      </p>
+      
+      <!-- Upload Box -->
+      <div class="max-w-md animate-item">
+        <button
+          (click)="openUploadModal()"
+          class="w-full flex flex-col items-center justify-center space-y-4 rounded-lg border-2 border-dashed border-gray-300 bg-white px-8 py-16 transition-all hover:border-blue-500 hover:bg-blue-50"
+        >
+          <div class="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center">
+            <svg class="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-base font-medium text-gray-700">Upload image</p>
+        </button>
+      </div>
+
+      <!-- Skin parameter scores -->
+      <div class="max-w-md mt-8 animate-item">
+        <a routerLink="/skin-parameters"
+           class="block rounded-lg border border-gray-300 bg-white px-6 py-4 transition-all hover:border-blue-500 hover:bg-blue-50">
+          <span class="block text-base font-medium text-gray-900">Skin parameter scores</span>
+          <span class="block text-sm text-gray-600">
+            Texture, acne, pigmentation, oil balance, pores, and under-eye scores from a photograph of the face.
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</app-layout>

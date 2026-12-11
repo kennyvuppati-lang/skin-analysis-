@@ -1,0 +1,414 @@
+openapi: 3.0.3
+info:
+  title: Skin Analysis Service
+  version: 1.2.0
+  description: >
+    Internal, stateless service that extracts visual features from photographs of
+    skin lesions. It is called by the backend only and must not be exposed to the
+    internet. The output describes visual features; it is not a diagnosis.
+servers:
+  - url: http://skin-analysis.internal:8000
+    description: Example internal address
+security:
+  - ApiKey: []
+
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: The service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: skin-analysis }
+                  version: { type: string, example: 1.0.0 }
+
+  /v1/analyze:
+    post:
+      summary: Visual feature analysis and risk report for one case
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        $ref: '#/components/requestBodies/Images'
+      responses:
+        '200':
+          description: Analysis completed. Check `lesion_detected` for every image.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResponse'
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+
+  /v1/questionnaire-prefill:
+    post:
+      summary: Suggested questionnaire answers derived from the images
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        $ref: '#/components/requestBodies/Images'
+      responses:
+        '200':
+          description: Suggestions for the patient to confirm or change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionnaireSuggestions'
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+
+  /v1/skin-parameters:
+    post:
+      summary: Cosmetic appearance scores for six skin parameters
+      description: >
+        Scores texture, acne, pigmentation, oil balance, pores and under-eye from 0 to 100,
+        where a higher score means a better appearance. Intended for a front-facing face
+        photograph. The scores are unvalidated heuristic estimates and are not a medical
+        assessment. A face-detection model locates the eyes; the under-eye score is assessed
+        only when a front-facing face is found, and only the skin inside the face area is scored.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        $ref: '#/components/requestBodies/Images'
+      responses:
+        '200':
+          description: Scores computed. Check `assessed` for every parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkinParametersResponse'
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: >
+        Correlation id (1 to 64 characters: letters, digits, dot, underscore, hyphen).
+        Echoed in the response and written to the service log. Generated when absent.
+      schema: { type: string }
+
+  requestBodies:
+    Images:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [images]
+            properties:
+              images:
+                type: array
+                minItems: 1
+                maxItems: 2
+                description: >
+                  JPEG, PNG or WebP images as base64 strings, either raw or as data URIs
+                  (`data:image/jpeg;base64,...`). Default limits: 2 images, 10 MB and
+                  40 megapixels each, at least 64 pixels per side.
+                items: { type: string }
+
+  responses:
+    Error:
+      description: >
+        Error. Codes: invalid_json, missing_images, invalid_image, invalid_base64 (400);
+        unauthorized (401); too_many_images, image_too_large, payload_too_large (413);
+        image_too_small, photo_quality_rejected (422); internal_error (500).
+        For photo_quality_rejected, `details.images` holds the quality report of every photograph.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string, example: invalid_image }
+                  message: { type: string }
+                  details:
+                    type: object
+                    description: Present only for photo_quality_rejected.
+                    properties:
+                      images:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: '#/components/schemas/PhotoQuality'
+                            - type: object
+                              properties:
+                                index: { type: integer, description: Position of the image in the request. }
+              request_id: { type: string }
+
+  schemas:
+    RiskLevel:
+      type: string
+      enum: [low, moderate, high, undetermined]
+      description: >
+        `undetermined` means no lesion could be identified in any image. It must be
+        handled as "ask for a new photograph", never as low risk.
+
+    Keyword:
+      type: object
+      properties:
+        text: { type: string }
+        severity: { type: string, enum: [moderate, high] }
+
+    PhotoQuality:
+      type: object
+      description: >
+        Quality of one photograph. The thresholds are engineering defaults that have not been
+        tuned on real user photographs.
+      properties:
+        acceptable: { type: boolean, description: False when at least one issue has the severity reject. }
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                enum: [image_blurry, image_soft, image_too_dark, image_dim, image_too_bright,
+                       image_bright, image_glare, resolution_too_low, resolution_low]
+              severity: { type: string, enum: [reject, warning] }
+              message: { type: string, description: Advice that can be shown to the user. }
+        metrics:
+          type: object
+          properties:
+            sharpness:
+              type: number
+              nullable: true
+              description: >
+                Steepest brightness change per pixel as a share of the brightness range, at a fixed size.
+                About 0.2 to 0.3 when sharp; lower is more blurred. Null when the contrast is too low to judge.
+            contrast: { type: number, description: Brightness range of the photograph, 0 to 255. }
+            brightness: { type: number, description: Mean brightness, 0 to 255. }
+            overexposed_fraction: { type: number, description: Share of burnt-out pixels, 0 to 1. }
+            shortest_side: { type: integer, description: Pixels, after the service has downscaled large images. }
+
+    PhotoQualityList:
+      type: array
+      description: One entry per submitted image, in request order.
+      items: { $ref: '#/components/schemas/PhotoQuality' }
+
+    AnalysisResponse:
+      type: object
+      properties:
+        request_id: { type: string }
+        service_version: { type: string }
+        image_count: { type: integer }
+        disclaimer: { type: string }
+        photo_quality: { $ref: '#/components/schemas/PhotoQualityList' }
+        uploadedImageMetadata:
+          type: array
+          description: One entry per submitted image, in request order.
+          items:
+            type: object
+            properties:
+              lesion_detected: { type: boolean }
+              symptoms: { type: string }
+              summary: { type: string }
+        metadata:
+          type: object
+          description: Findings combined across the images in which a lesion was found.
+          properties:
+            color:
+              type: object
+              properties:
+                description: { type: string }
+                dominant_color: { type: string, nullable: true }
+                uniformity: { type: number, nullable: true, description: '0 to 1; 1 is a single flat colour' }
+                colors_present:
+                  type: object
+                  additionalProperties: { type: boolean }
+                  description: Keys among black, brown, red, pink, white, blue_gray, yellow, purple, skin.
+            shape:
+              type: object
+              properties:
+                description: { type: string }
+                is_irregular: { type: boolean }
+                asymmetry_score: { type: number, nullable: true, description: '0 to 1; 0 is fully symmetric' }
+                irregular_count: { type: integer }
+                total_images: { type: integer }
+            texture:
+              type: object
+              properties:
+                description: { type: string }
+                has_bleeding: { type: boolean, description: Colour heuristic; read as possible bleeding. }
+                has_scaling: { type: boolean }
+                bleeding_count: { type: integer }
+                scaling_count: { type: integer }
+                total_images: { type: integer }
+            border:
+              type: object
+              properties:
+                description: { type: string }
+                is_irregular: { type: boolean }
+                is_notched: { type: boolean }
+                irregular_count: { type: integer }
+                notched_count: { type: integer }
+                total_images: { type: integer }
+            summary:
+              type: object
+              properties:
+                risk_level: { $ref: '#/components/schemas/RiskLevel' }
+                concerning_features: { type: array, items: { type: string } }
+                feature_count: { type: integer }
+                narrative: { type: string }
+                keywords: { type: array, items: { $ref: '#/components/schemas/Keyword' } }
+                images_analyzed: { type: integer }
+                images_without_lesion: { type: integer }
+
+    SkinParameter:
+      type: object
+      properties:
+        score: { type: integer, nullable: true, minimum: 0, maximum: 100, description: Higher is better. Null when not assessed. }
+        level: { type: string, nullable: true, enum: [good, fair, needs_attention] }
+        assessed: { type: boolean }
+        summary: { type: string }
+
+    SkinParameterSet:
+      type: object
+      properties:
+        texture: { $ref: '#/components/schemas/SkinParameter' }
+        acne: { $ref: '#/components/schemas/SkinParameter' }
+        pigmentation: { $ref: '#/components/schemas/SkinParameter' }
+        oil_balance: { $ref: '#/components/schemas/SkinParameter' }
+        pores: { $ref: '#/components/schemas/SkinParameter' }
+        under_eye: { $ref: '#/components/schemas/SkinParameter' }
+
+    SkinParametersResponse:
+      type: object
+      properties:
+        request_id: { type: string }
+        service_version: { type: string }
+        image_count: { type: integer }
+        images_without_skin: { type: integer }
+        overall_score: { type: integer, nullable: true, description: Mean of the assessed parameter scores. }
+        parameters:
+          allOf: [{ $ref: '#/components/schemas/SkinParameterSet' }]
+          description: Each parameter averaged across the images in which it was assessed.
+        images:
+          type: array
+          description: One entry per submitted image, in request order.
+          items:
+            type: object
+            properties:
+              skin_detected: { type: boolean }
+              face_detected: { type: boolean, description: True when the face-detection model found a face and the landmark model confirmed it. }
+              skin_coverage: { type: number, description: 'Share of the analysed area (the face, when one is found) that is skin, 0 to 1.' }
+              overall_score: { type: integer, nullable: true }
+              parameters: { $ref: '#/components/schemas/SkinParameterSet' }
+              regions:
+                type: array
+                description: >
+                  Scores per face region. Empty when no face was found. The regions come in a fixed order.
+                  The raw face landmarks are never returned.
+                items: { $ref: '#/components/schemas/FaceRegion' }
+              blemishes:
+                type: array
+                maxItems: 150
+                description: >
+                  Red blemishes located on the skin, largest first. Each entry is the centre and the size of
+                  the box around one blemish, as fractions (0 to 1) of the image width and height. A heuristic
+                  estimate: it can miss blemishes and can report marks that are not acne.
+                items:
+                  type: object
+                  properties:
+                    x: { type: number, minimum: 0, maximum: 1 }
+                    y: { type: number, minimum: 0, maximum: 1 }
+                    width: { type: number, minimum: 0, maximum: 1 }
+                    height: { type: number, minimum: 0, maximum: 1 }
+              dark_spots:
+                type: array
+                maxItems: 60
+                description: Compact spots darker than the skin around them, in the same format as `blemishes`. A shadow or a mole can be included.
+                items: { type: object }
+
+              coverage:
+                type: object
+                nullable: true
+                description: What was found in plain units. Percentages are shares of the analysed skin area. Null when no skin was found.
+                properties:
+                  blemish_count: { type: integer }
+                  blemish_percent: { type: number }
+                  dark_spot_percent: { type: number }
+                  shine_percent: { type: number }
+              quality_warnings:
+                type: array
+                items: { type: string, enum: [image_blurry, no_skin_detected, multiple_faces, face_too_small] }
+        photo_quality: { $ref: '#/components/schemas/PhotoQualityList' }
+        disclaimer: { type: string }
+
+    FaceRegion:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Right and left are the person's own right and left.
+          enum: [forehead, right_under_eye, left_under_eye, nose, right_cheek, left_cheek, mouth_area, chin]
+        outline:
+          type: array
+          description: >
+            Outline of the region as [x, y] points, each a fraction (0 to 1) of the image width and height
+            after the camera orientation tag is applied. Draw it over the photograph at any display size.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items: { type: number, minimum: 0, maximum: 1 }
+        assessed: { type: boolean, description: False when too little skin was visible in the region. }
+        parameters:
+          type: object
+          description: >
+            Under-eye regions hold `under_eye` only. Every other region holds texture, acne, pigmentation,
+            oil_balance and pores. The same unvalidated heuristics as the face scores, on a smaller area.
+          additionalProperties:
+            type: object
+            properties:
+              score: { type: integer, nullable: true, minimum: 0, maximum: 100 }
+              level: { type: string, nullable: true, enum: [good, fair, needs_attention] }
+              assessed: { type: boolean }
+
+    QuestionnaireSuggestions:
+      type: object
+      properties:
+        request_id: { type: string }
+        service_version: { type: string }
+        photo_quality: { $ref: '#/components/schemas/PhotoQualityList' }
+        colors: { type: array, items: { type: string } }
+        looks:
+          type: array
+          items: { type: string }
+          description: Up to three options per image, e.g. scaly, ulcer, irregular, round, smooth, rough, flat, raised.
+        feels:
+          type: array
+          items: { type: string }
+          description: Always empty; a photograph cannot show how a lesion feels.
+        redFlags:
+          type: array
+          items: { type: string, enum: [bleeding] }
+        image_count: { type: integer }
+        images_without_lesion: { type: integer }

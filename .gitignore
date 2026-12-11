@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Angular
+node_modules/
+.angular/
+dist/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Model weights are large binaries; store them outside git (for example in S3)
+*.h5
+*.keras
+*.pt
+*.onnx
+# Exception: the small, licence-reviewed face detection model the service needs at run time.
+!analysis-service/app/models/*.onnx
+
+# Logs and editor files
+logs/
+*.log
+.vscode/

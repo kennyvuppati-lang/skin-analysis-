@@ -1,0 +1,106 @@
+<app-modal [(show)]="show">
+  <div class="relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 shadow-xl bg-white">
+
+    <div class="flex flex-col items-center justify-center space-y-3 border-b border-gray-200 bg-white px-6 py-6 pt-8 text-center">
+      <h3 class="font-display text-2xl font-bold">Upload Photos</h3>
+      <p class="text-sm text-gray-500">Upload up to {{ maxImages }} images ({{ images.length }}/{{ maxImages }})</p>
+    </div>
+
+    <form class="grid gap-6 bg-gray-50 px-6 py-8" (ngSubmit)="onSubmit()">
+      <!-- Image Preview Grid -->
+      <div *ngIf="images.length > 0" class="grid grid-cols-2 gap-3">
+        <div *ngFor="let img of images; let i = index" class="relative group">
+          <img
+            [src]="img.data"
+            alt="Preview {{ i + 1 }}"
+            class="h-32 w-full rounded-md object-cover border border-gray-300"
+          />
+          <button
+            type="button"
+            (click)="removeImage(i)"
+            class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Upload Area -->
+      <div *ngIf="canAddMore">
+        <div class="flex items-center justify-between">
+          <p class="block text-sm font-medium text-gray-700">
+            {{ images.length === 0 ? 'Photos' : 'Add More Photos' }}
+          </p>
+          <p *ngIf="fileSizeTooBig" class="text-sm text-red-500">
+            File size too big (max 5MB)
+          </p>
+        </div>
+
+        <label
+          for="image-upload"
+          class="group relative mt-2 flex h-48 cursor-pointer flex-col items-center justify-center rounded-md border border-gray-300 bg-white shadow-sm transition-all hover:bg-gray-50"
+        >
+          <div
+            class="absolute z-[5] h-full w-full rounded-md"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+          ></div>
+
+          <div
+            [ngClass]="{
+              'border-2 border-black': dragActive
+            }"
+            class="absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-md px-6 text-center transition-all bg-white hover:bg-gray-50"
+          >
+            <svg class="h-7 w-7 text-gray-500 transition-all duration-75 group-hover:scale-110 group-active:scale-95" 
+                 [class.scale-110]="dragActive"
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+
+            <p class="mt-2 text-center text-sm text-gray-500">
+              Drag and drop or click to upload.
+            </p>
+            <p class="mt-2 text-center text-sm text-gray-500">
+              Recommended: 1:1 square ratio, with a clear view of the skin
+            </p>
+          </div>
+        </label>
+
+        <input
+          id="image-upload"
+          type="file"
+          accept="image/*"
+          multiple
+          class="sr-only"
+          (change)="onFileSelected($event)"
+        />
+      </div>
+
+      <p *ngIf="uploadError" class="text-sm text-red-600" role="alert">{{ uploadError }}</p>
+
+      <button
+        type="button"
+        (click)="onSubmit()"
+        [disabled]="saveDisabled"
+        [ngClass]="{
+          'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400': saveDisabled,
+          'bg-blue-600 text-white hover:bg-blue-700': !saveDisabled
+        }"
+        class="flex h-10 w-full items-center justify-center rounded-md text-sm transition-all focus:outline-none"
+      >
+        <span *ngIf="!saving" class="text-sm font-medium">Submit</span>
+        <span *ngIf="saving" class="flex items-center gap-1">
+          <span class="h-1 w-1 rounded-full bg-white animate-bounce" style="animation-delay: 0ms"></span>
+          <span class="h-1 w-1 rounded-full bg-white animate-bounce" style="animation-delay: 150ms"></span>
+          <span class="h-1 w-1 rounded-full bg-white animate-bounce" style="animation-delay: 300ms"></span>
+        </span>
+      </button>
+    </form>
+
+  </div>
+</app-modal>

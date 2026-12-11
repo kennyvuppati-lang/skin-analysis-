@@ -1,0 +1,76 @@
+<app-layout>
+  <div class="w-full max-w-6xl mx-auto px-6">
+    <div @staggerFadeIn>
+      <!-- Back Button -->
+      <div class="mb-6 flex justify-start animate-item">
+        <a
+          routerLink="/thankyou"
+          class="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-all hover:bg-gray-50"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back
+        </a>
+      </div>
+
+      <h1 class="text-center font-bold text-gray-900 text-3xl mb-4 animate-item">
+        Analysis Results
+      </h1>
+
+      <!-- Next step: cosmetic skin parameter scores from a face photograph -->
+      <div class="mb-8 flex justify-center animate-item">
+        <a routerLink="/skin-parameters"
+           class="inline-flex items-center rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-all hover:bg-blue-700">
+          View skin parameter scores
+        </a>
+      </div>
+      
+      <!-- Questionnaire Analysis Results - JSON Output -->
+      <div *ngIf="questionnaireReportJSON" class="mb-12 animate-item">
+        <div class="rounded-lg bg-white p-6 shadow-lg border border-gray-200">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">Questionnaire Analysis Results - JSON Output</h2>
+          <div class="bg-gray-50 p-4 rounded-lg overflow-auto mb-4">
+            <pre class="text-sm">{{ questionnaireReportJSON }}</pre>
+          </div>
+          <div class="flex gap-4">
+            <button 
+              (click)="copyJSON()"
+              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-all hover:bg-blue-700"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy JSON
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <p *ngIf="imageCount > 1" class="text-center text-lg text-gray-600 mb-8 animate-item">
+        Image Analysis: {{ imageCount }} images processed in parallel
+      </p>
+      
+      <!-- Image Analysis Results - JSON Output -->
+      <div *ngIf="imageAnalysisJSON" class="mb-12 animate-item">
+        <div class="rounded-lg bg-white p-6 shadow-lg border border-gray-200">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">Image Analysis Results - JSON Output</h2>
+          <div class="bg-gray-50 p-4 rounded-lg overflow-auto mb-4">
+            <pre class="text-sm">{{ imageAnalysisJSON }}</pre>
+          </div>
+          <div class="flex gap-4">
+            <button 
+              (click)="copyImageAnalysisJSON()"
+              class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white transition-all hover:bg-green-700"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy Image Analysis JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-layout>

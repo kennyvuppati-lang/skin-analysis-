@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skin Analysis Demonstration</title>
+  <link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+  <header>
+    <h1>Skin Analysis</h1>
+    <p class="tag">Internal demonstration</p>
+  </header>
+
+  <p class="notice">
+    <strong>Demonstration only.</strong> The results are unvalidated estimates and are not a diagnosis.
+    Use test photographs only. Do not upload photographs of patients.
+  </p>
+
+  <main>
+    <section class="card">
+      <h2>1. Choose the analysis</h2>
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="parameters" checked>
+          <span><strong>Skin parameters</strong><small>Front-facing face photograph. Scores texture, acne, pigmentation, oil balance, pores, and under-eye.</small></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="lesion">
+          <span><strong>Lesion check</strong><small>Close-up of one mole or spot, centred. Describes colour, shape, and border, and suggests questionnaire answers.</small></span>
+        </label>
+      </div>
+
+      <h2>2. Add one or two photographs</h2>
+      <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <div id="previews" class="previews"></div>
+
+      <details>
+        <summary>Service API key (only needed when authentication is enabled)</summary>
+        <input id="apiKey" type="password" autocomplete="off" placeholder="Leave empty for the local demonstration">
+      </details>
+
+      <button id="run" type="button" disabled>Analyze</button>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section id="results" class="card" hidden></section>
+  </main>
+
+  <script src="/demo/demo.js"></script>
+</body>
+</html>
